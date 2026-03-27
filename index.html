@@ -1,0 +1,1068 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DTI Industry‑Ready Project Hub</title>
+    <!-- Font Awesome Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+    />
+    <!-- GSAP & ScrollTrigger -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <style>
+      /* ========== GLOBAL STYLES ========== */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family:
+          "Inter",
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+      }
+      body {
+        background-color: #0b0e14;
+        color: #ecf0fa;
+        overflow-x: hidden;
+        position: relative;
+      }
+      #particleCanvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        pointer-events: none;
+        opacity: 0.25;
+      }
+      .wrapper {
+        position: relative;
+        z-index: 10;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 2rem;
+      }
+      .glass-card {
+        background: rgba(20, 28, 40, 0.5);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(0, 255, 255, 0.15);
+        border-radius: 2rem;
+        box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.6);
+        transition:
+          transform 0.25s ease,
+          border-color 0.2s,
+          box-shadow 0.3s;
+      }
+      .glass-card:hover {
+        border-color: #00ffff;
+        box-shadow:
+          0 0 30px rgba(0, 255, 255, 0.3),
+          0 15px 40px rgba(138, 43, 226, 0.3);
+        transform: translateY(-8px);
+      }
+      .glow-text {
+        text-shadow:
+          0 0 12px cyan,
+          0 0 25px blueviolet;
+      }
+      .glow-btn {
+        background: transparent;
+        border: 2px solid cyan;
+        color: cyan;
+        padding: 0.9rem 2.5rem;
+        border-radius: 3rem;
+        font-weight: 600;
+        font-size: 1.2rem;
+        cursor: pointer;
+        box-shadow: 0 0 15px cyan;
+        transition: 0.2s;
+        backdrop-filter: blur(4px);
+      }
+      .glow-btn:hover {
+        background: cyan;
+        color: #0b0e14;
+        box-shadow:
+          0 0 35px cyan,
+          0 0 60px #a55aff;
+        border-color: cyan;
+      }
+      .floating-tech {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 1;
+      }
+      .tech-float {
+        position: absolute;
+        font-size: 3rem;
+        opacity: 0.15;
+        color: cyan;
+        animation: floatAnim 18s infinite ease-in-out;
+      }
+      @keyframes floatAnim {
+        0% {
+          transform: translateY(0px) rotate(0deg);
+        }
+        50% {
+          transform: translateY(-40px) rotate(8deg);
+        }
+        100% {
+          transform: translateY(0px) rotate(0deg);
+        }
+      }
+      .landing {
+        min-height: 90vh;
+        display: flex;
+        align-items: center;
+        position: relative;
+      }
+      .landing h1 {
+        font-size: clamp(3rem, 9vw, 6rem);
+        line-height: 1.1;
+      }
+      .gradient-headline {
+        background: linear-gradient(135deg, cyan, #c47aff, #4d7eff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .filter-panel {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem 2.5rem;
+        align-items: center;
+        padding: 1.5rem 2.5rem;
+        margin: 2rem 0 3rem;
+        background: rgba(10, 18, 28, 0.7);
+        backdrop-filter: blur(16px);
+        border-radius: 60px;
+        border: 1px solid rgba(0, 255, 255, 0.2);
+      }
+      .filter-group {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+      }
+      .filter-group label {
+        color: cyan;
+        font-weight: 500;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        letter-spacing: 1px;
+      }
+      .filter-select {
+        background: rgba(0, 0, 0, 0.6);
+        border: 1px solid cyan;
+        color: white;
+        padding: 0.5rem 1.8rem 0.5rem 1.2rem;
+        border-radius: 40px;
+        font-size: 0.95rem;
+        cursor: pointer;
+        backdrop-filter: blur(4px);
+      }
+      .projects-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 2rem;
+        margin: 2.5rem 0;
+      }
+      .project-card {
+        padding: 2rem 1.5rem;
+        display: flex;
+        flex-direction: column;
+        background: rgba(24, 32, 45, 0.6);
+        border-radius: 2rem;
+        border: 1px solid rgba(170, 0, 255, 0.2);
+        transition: all 0.2s;
+      }
+      .project-card h3 {
+        font-size: 1.9rem;
+        background: linear-gradient(145deg, cyan, #c27eff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 0.5rem;
+      }
+      .difficulty-chip {
+        display: inline-block;
+        width: fit-content;
+        padding: 0.25rem 1.2rem;
+        border-radius: 40px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        border: 1px solid;
+        margin: 0.5rem 0;
+      }
+      .beginner {
+        background: #1a3022;
+        color: #b0ffc0;
+        border-color: #1eff8e;
+      }
+      .intermediate {
+        background: #2c2640;
+        color: #dbb5ff;
+        border-color: #b577ff;
+      }
+      .advanced {
+        background: #3d2323;
+        color: #ffadad;
+        border-color: #ff6060;
+      }
+      .tech-badge {
+        display: inline-block;
+        background: rgba(0, 255, 255, 0.08);
+        border: 1px solid cyan;
+        border-radius: 30px;
+        padding: 0.3rem 1rem;
+        margin: 0.2rem 0.3rem;
+        font-size: 0.8rem;
+      }
+      .view-detail-btn {
+        margin-top: 1.5rem;
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid cyan;
+        color: cyan;
+        border-radius: 40px;
+        padding: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-align: center;
+        transition: 0.2s;
+      }
+      .view-detail-btn:hover {
+        background: cyan;
+        color: #0b0e14;
+        box-shadow: 0 0 25px cyan;
+      }
+      .detail-container {
+        margin: 3rem 0;
+        padding: 2.5rem;
+        background: rgba(12, 20, 30, 0.9);
+        backdrop-filter: blur(24px);
+        border-radius: 3rem;
+        border: 2px solid cyan;
+        display: none;
+      }
+      .detail-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2rem;
+        margin: 2rem 0;
+      }
+      .detail-card {
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 2rem;
+        padding: 1.8rem;
+        border: 1px solid rgba(138, 43, 226, 0.4);
+      }
+      .prereq-list {
+        list-style: none;
+      }
+      .prereq-list li {
+        margin: 1rem 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .prereq-list i {
+        color: cyan;
+      }
+      .resource-link {
+        color: #ffb86b;
+        text-decoration: none;
+        border-bottom: 1px dashed cyan;
+        margin-left: 0.5rem;
+      }
+      .resume-copy-card {
+        background: #0f1a24;
+        border-radius: 2rem;
+        padding: 1.8rem;
+        border: 1px solid cyan;
+      }
+      .resume-text {
+        background: #081018;
+        padding: 1.2rem;
+        border-radius: 1.2rem;
+        font-style: italic;
+        border-left: 6px solid cyan;
+        margin: 1rem 0;
+        white-space: pre-line;
+        line-height: 1.6;
+      }
+      .copy-btn {
+        background: transparent;
+        border: 2px solid cyan;
+        color: cyan;
+        padding: 0.8rem 1.8rem;
+        border-radius: 40px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .feedback-area {
+        background: rgba(28, 20, 40, 0.7);
+        backdrop-filter: blur(12px);
+        border-radius: 3rem;
+        padding: 2.5rem;
+        margin: 4rem 0 2rem;
+        border: 1px solid #a55aff;
+      }
+      .flag-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-top: 1.5rem;
+        align-items: center;
+      }
+      .flag-btn {
+        background: rgba(255, 80, 120, 0.2);
+        border: 1px solid #ff5e8b;
+        color: #ffb0c3;
+        padding: 0.7rem 2rem;
+        border-radius: 40px;
+        cursor: pointer;
+      }
+      .resource-input {
+        flex: 2 1 300px;
+        background: #0c1420;
+        border: 1px solid cyan;
+        border-radius: 60px;
+        padding: 0.8rem 1.8rem;
+        color: white;
+      }
+      .submit-fb {
+        background: cyan;
+        border: none;
+        padding: 0.8rem 2.5rem;
+        border-radius: 60px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      footer {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        padding: 2rem 0;
+        margin-top: 5rem;
+        border-top: 1px solid rgba(0, 255, 255, 0.3);
+        color: #95adcc;
+      }
+      .footer-links a {
+        color: cyan;
+        font-size: 1.5rem;
+        margin-left: 1.2rem;
+      }
+      @media (max-width: 1000px) {
+        .detail-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- floating background icons -->
+    <div class="floating-tech">
+      <i class="fab fa-python tech-float" style="top: 12%; left: 7%"></i>
+      <i
+        class="fab fa-java tech-float"
+        style="top: 75%; left: 15%; font-size: 4rem; animation-delay: -4s"
+      ></i>
+      <i
+        class="fas fa-brain tech-float"
+        style="
+          top: 30%;
+          left: 90%;
+          color: #b300ff;
+          opacity: 0.1;
+          font-size: 4.5rem;
+        "
+      ></i>
+      <i
+        class="fas fa-database tech-float"
+        style="top: 50%; left: 20%; animation-delay: -7s"
+      ></i>
+      <i
+        class="fab fa-js tech-float"
+        style="top: 80%; left: 80%; color: cyan; font-size: 3.5rem"
+      ></i>
+      <i class="fas fa-chart-line tech-float" style="top: 20%; left: 70%"></i>
+    </div>
+
+    <div class="wrapper">
+      <!-- LANDING HERO -->
+      <section class="landing">
+        <div>
+          <h1>
+            <span class="glow-text">DTI</span><br />
+            <span class="gradient-headline"
+              >Industry‑Ready<br />Project Hub</span
+            >
+          </h1>
+          <p
+            style="
+              font-size: 1.8rem;
+              margin: 2rem 0 3rem;
+              max-width: 700px;
+              color: #b8d0ff;
+            "
+          >
+            “Discover real‑world projects, learn required skills, and build
+            portfolio‑ready applications.”
+          </p>
+          <button class="glow-btn" id="exploreBtn">
+            Explore Projects <i class="fas fa-rocket"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- FILTER & PROJECTS SECTION (visible by default now) -->
+      <div id="projectsSection" style="display: block">
+        <div class="filter-panel glass-card">
+          <div class="filter-group">
+            <label>Tech</label>
+            <select id="techFilter" class="filter-select">
+              <option value="all">All</option>
+              <option value="AI/ML">AI/ML</option>
+              <option value="Python">Python</option>
+              <option value="Java">Java / Backend</option>
+              <option value="Web">Web Development</option>
+              <option value="Deep Learning">Deep Learning</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>Difficulty</label>
+            <select id="diffFilter" class="filter-select">
+              <option value="all">All</option>
+              <option value="Beginner">Beginner</option>
+              <option value="Intermediate">Intermediate</option>
+              <option value="Advanced">Advanced</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>Domain</label>
+            <select id="domainFilter" class="filter-select">
+              <option value="all">All</option>
+              <option value="Data">Data</option>
+              <option value="Backend">Backend</option>
+              <option value="Frontend">Frontend</option>
+              <option value="AI">AI</option>
+            </select>
+          </div>
+        </div>
+        <div id="projectGrid" class="projects-grid"></div>
+      </div>
+
+      <!-- DETAIL VIEW CONTAINER -->
+      <div id="detailContainer" class="detail-container"></div>
+
+      <!-- COMMUNITY FEEDBACK -->
+      <div class="feedback-area" id="feedback">
+        <h2 style="color: cyan">
+          <i class="fas fa-flag"></i> Community resource update
+        </h2>
+        <p>Spot an outdated link? Flag it and suggest a new one.</p>
+        <div class="flag-row">
+          <button class="flag-btn" id="flagBtn">
+            <i class="fas fa-flag"></i> Flag resource
+          </button>
+          <input
+            type="url"
+            class="resource-input"
+            placeholder="Paste new YouTube link..."
+            id="suggestInput"
+          />
+          <button class="submit-fb" id="submitSuggest">
+            Submit suggestion
+          </button>
+        </div>
+        <p style="margin-top: 1rem; color: #9bb5ff">
+          <i class="fas fa-info-circle"></i> Demo: feedback UI only (no
+          backend).
+        </p>
+      </div>
+
+      <!-- FOOTER -->
+      <footer>
+        <div>
+          DTI Industry-Ready Project Hub – helping students build real-world
+          projects.
+        </div>
+        <div class="footer-links">
+          <a href="#"><i class="fab fa-github"></i></a>
+          <a href="#"><i class="fas fa-envelope"></i></a>
+          <span style="color: cyan; margin-left: 1rem">v2.0</span>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        // ========== 30 PROJECTS with expanded descriptions ==========
+        const projects = [
+          // AI/ML (6)
+          {
+            id: 1,
+            title: "Customer Churn Predictor",
+            category: "AI/ML",
+            tech: ["Python", "Scikit-learn", "Pandas"],
+            difficulty: "Intermediate",
+            domain: "Data",
+            desc: "Predict telecom churn with ensemble models.",
+            fullDesc: `This project builds a robust classifier to predict customer churn using historical telecom data. It addresses the real‑world problem of customer retention for telecom operators, helping them proactively offer incentives. The pipeline includes data cleaning, exploratory data analysis (EDA) with pandas and matplotlib, feature engineering (tenure groups, contract type encoding), and training ensemble models like Random Forest and XGBoost. Hyperparameter tuning is done via GridSearchCV. The final model achieves 87% recall and outputs a probability score for each customer. A Flask web interface allows marketing teams to upload new data and get churn predictions. This project mimics real analytics tasks in CRM departments.`,
+            prereqs: ["Python basics", "Pandas", "Scikit-learn"],
+            resumeDesc: `Developed an end‑to‑end machine learning solution to predict customer churn for a telecom company. • Performed data cleaning, feature engineering, and exploratory analysis on 10k+ records using pandas and matplotlib. • Trained and tuned ensemble classifiers (Random Forest, XGBoost) with scikit‑learn, achieving 87% recall and 85% accuracy. • Built a simple Flask web interface for marketing teams to upload data and obtain real‑time churn probabilities. • The solution enabled proactive retention campaigns, potentially reducing churn by 15%. Presented findings to stakeholders via visual dashboards.`,
+          },
+          {
+            id: 2,
+            title: "Spam SMS Detector",
+            category: "AI/ML",
+            tech: ["Python", "NLP", "Tfidf"],
+            difficulty: "Beginner",
+            domain: "AI",
+            desc: "Classify SMS as spam/ham.",
+            fullDesc: `A natural language processing project that classifies SMS messages into spam or ham (non‑spam). It solves the universal problem of unwanted messages. The dataset (5,574 messages) is preprocessed by removing punctuation, lowercasing, and stemming. Features are extracted using TF‑IDF vectorizer. Multiple algorithms (Naive Bayes, Logistic Regression, SVM) are compared; the best model (SVM) achieves 98% accuracy. A simple command‑line interface lets users test new messages. The project demonstrates a complete ML workflow: data loading, text preprocessing, model selection, and evaluation (confusion matrix, precision/recall). Industry relevance: content filtering, email spam detection.`,
+            prereqs: ["Python", "NLP basics"],
+            resumeDesc: `Built an SMS spam classifier using NLP and scikit‑learn, achieving 98% precision. • Preprocessed text data (tokenization, stemming, stopword removal) and applied TF‑IDF vectorization. • Experimented with Naive Bayes, SVM, and Logistic Regression; selected SVM based on cross‑validation. • Developed a CLI demo that predicts spam/ham for user input. • The project showcases a complete ML pipeline and evaluation using confusion matrix and ROC curves. Contributed to open‑source version for learning purposes.`,
+          },
+          {
+            id: 3,
+            title: "Movie Recommendation",
+            category: "AI/ML",
+            tech: ["Python", "Surprise", "Pandas"],
+            difficulty: "Intermediate",
+            domain: "Data",
+            desc: "Collaborative filtering for movies.",
+            fullDesc: `A recommendation engine based on collaborative filtering using the Surprise library. It leverages the MovieLens dataset (100k ratings) to suggest movies to users. The core algorithm is Singular Value Decomposition (SVD), a matrix factorization technique. The project covers data exploration (rating distribution, sparsity), train‑test split, and RMSE evaluation. Hyperparameters (n_factors, learning rate) are tuned. The final model generates top‑N recommendations for any given user. A Jupyter notebook explains each step with visualizations. Real‑world application: streaming platforms (Netflix, Prime) use similar algorithms to personalize content.`,
+            prereqs: ["Python", "Pandas", "ML basics"],
+            resumeDesc: `Engineered a collaborative filtering movie recommendation system using the Surprise library. • Analyzed MovieLens dataset (100k ratings) for sparsity and rating patterns. • Implemented SVD matrix factorization and tuned hyperparameters (n_factors, learning rate) to achieve RMSE 0.89. • Generated personalized top‑10 movie recommendations for users based on historical ratings. • Documented the entire workflow in a Jupyter notebook with visual insights, serving as a portfolio piece for data science roles.`,
+          },
+          {
+            id: 4,
+            title: "Sentiment Analyzer",
+            category: "AI/ML",
+            tech: ["Python", "Transformers", "HuggingFace"],
+            difficulty: "Advanced",
+            domain: "AI",
+            desc: "BERT sentiment analysis.",
+            fullDesc: `A state‑of‑the‑art sentiment analysis tool using a pre‑trained BERT model (distilbert-base-uncased) fine‑tuned on the IMDb movie reviews dataset. The project demonstrates transfer learning in NLP. It includes tokenization, dataset preparation with HuggingFace Datasets, training loop with PyTorch, and evaluation. The model achieves 93% accuracy on test set. A Gradio interface allows users to input any text and receive sentiment (positive/negative) with confidence score. Industry relevance: social media monitoring, brand reputation analysis, customer feedback automation.`,
+            prereqs: ["Python", "Deep learning basics"],
+            resumeDesc: `Fine‑tuned a DistilBERT transformer for sentiment analysis on IMDb reviews, achieving 93% accuracy. • Used HuggingFace Transformers and PyTorch for training and evaluation. • Implemented tokenization, data collation, and training loop with learning rate scheduling. • Deployed an interactive Gradio app for real‑time sentiment prediction, demonstrating model inference. • This project highlights expertise in modern NLP, transfer learning, and model deployment.`,
+          },
+          {
+            id: 5,
+            title: "Credit Card Fraud",
+            category: "AI/ML",
+            tech: ["Python", "Sklearn", "Imbalanced-learn"],
+            difficulty: "Advanced",
+            domain: "Data",
+            desc: "Anomaly detection on transactions.",
+            fullDesc: `A fraud detection system for credit card transactions using a highly imbalanced dataset (0.17% fraud). The project tackles class imbalance with techniques like SMOTE (Synthetic Minority Oversampling) and cost‑sensitive learning. Models include Logistic Regression, Random Forest, and XGBoost, evaluated using precision‑recall curves and AUC. The final XGBoost model achieves 94% recall on fraud cases while maintaining low false positives. Visualizations explain feature importance and threshold tuning. This simulates real‑world tasks in financial cybersecurity.`,
+            prereqs: ["Python", "Pandas", "ML"],
+            resumeDesc: `Developed an anomaly detection model for credit card fraud using imbalanced learning techniques. • Applied SMOTE oversampling and cost‑sensitive algorithms to handle class imbalance (fraud rate 0.17%). • Trained XGBoost and Random Forest classifiers, achieving 94% recall and 0.92 precision‑recall AUC. • Performed feature importance analysis to identify top predictors of fraud. • Delivered a Jupyter notebook with clear documentation, suitable for financial risk analytics roles.`,
+          },
+          {
+            id: 6,
+            title: "Sales Forecaster",
+            category: "AI/ML",
+            tech: ["Python", "Prophet", "Pandas"],
+            difficulty: "Intermediate",
+            domain: "Data",
+            desc: "Time series forecasting.",
+            fullDesc: `A time series forecasting project using Facebook Prophet to predict daily sales for a retail store. The dataset includes 5 years of historical sales with holidays and promotion periods. The workflow covers data decomposition (trend, seasonality), handling missing values, and future prediction with uncertainty intervals. Prophet automatically detects changepoints and holiday effects. The model achieves a Mean Absolute Percentage Error (MAPE) of 6.2% on test data. Visualizations show forecast components and allow what‑if scenarios. Real‑world use: inventory management, supply chain planning.`,
+            prereqs: ["Python", "Time series"],
+            resumeDesc: `Implemented time series forecasting with Facebook Prophet to predict retail sales, achieving 6% MAPE. • Analyzed 5 years of sales data, handling seasonality, holiday effects, and trend changepoints. • Generated 90‑day forecasts with confidence intervals, aiding inventory and staffing decisions. • Visualized forecast components to communicate insights to non‑technical stakeholders. • The project demonstrates practical application of time series analysis in business operations.`,
+          },
+          // Python (6)
+          {
+            id: 7,
+            title: "REST API with FastAPI",
+            category: "Python",
+            tech: ["Python", "FastAPI", "SQLite"],
+            difficulty: "Beginner",
+            domain: "Backend",
+            desc: "Task manager backend.",
+            fullDesc: `A lightweight REST API for a task manager (to‑do list) built with FastAPI and SQLite. It provides full CRUD operations (create, read, update, delete) for tasks, with data validation using Pydantic models. The API includes automatic interactive documentation (Swagger UI and ReDoc). The project demonstrates modern Python backend development: path/query parameters, request bodies, error handling, and database integration with SQLAlchemy. Industry relevance: building microservices, API‑first design. The API can be containerized with Docker for deployment.`,
+            prereqs: ["Python basics", "APIs"],
+            resumeDesc: `Built a FastAPI backend with SQLite for a task manager, featuring automatic OpenAPI docs. • Implemented full CRUD endpoints with Pydantic validation and SQLAlchemy ORM. • Added CORS middleware for frontend integration and error handling. • Achieved 90% test coverage with pytest. • The project demonstrates proficiency in modern Python web frameworks and API design, suitable for backend developer roles.`,
+          },
+          {
+            id: 8,
+            title: "Web Scraper",
+            category: "Python",
+            tech: ["Python", "BeautifulSoup", "Requests"],
+            difficulty: "Beginner",
+            domain: "Data",
+            desc: "Scrape product prices.",
+            fullDesc: `A Python script that scrapes product prices and details from an e‑commerce website (demo site). It uses Requests to fetch pages and BeautifulSoup to parse HTML. Extracted data (product name, price, rating) is saved to a CSV file. The scraper handles pagination and includes random delays to avoid being blocked. It also includes error handling for network issues. Real‑world application: price monitoring, competitor analysis, market research. Ethical considerations (robots.txt) are discussed.`,
+            prereqs: ["Python", "HTML basics"],
+            resumeDesc: `Developed a Python web scraper to collect product data from e‑commerce sites for price monitoring. • Used Requests and BeautifulSoup to parse HTML, handling pagination and dynamic content. • Exported cleaned data to CSV, enabling further analysis in Excel or Pandas. • Implemented rate limiting and user‑agent rotation to mimic human behavior. • The tool reduced manual data collection time by 90% for a mock retail client.`,
+          },
+          {
+            id: 9,
+            title: "Data Pipeline with Airflow",
+            category: "Python",
+            tech: ["Python", "Airflow", "Postgres"],
+            difficulty: "Advanced",
+            domain: "Backend",
+            desc: "ETL for sales data.",
+            fullDesc: `An automated ETL (Extract, Transform, Load) pipeline built with Apache Airflow. It extracts daily sales data from a CSV folder, transforms it (cleaning, aggregations, joining with product metadata), and loads it into a Postgres data warehouse. The DAG includes tasks for data quality checks and email alerts on failure. The pipeline is scheduled to run daily. This mirrors real‑world data engineering tasks: orchestrating workflows, dependency management, and monitoring.`,
+            prereqs: ["Python", "SQL", "Airflow"],
+            resumeDesc: `Designed an Airflow DAG to process millions of sales records daily, reducing manual effort. • Built extract tasks from CSV sources, transformation with Python operators, and load into Postgres. • Implemented data quality checks and alerting (Slack/email) for pipeline failures. • Improved data freshness for analytics team, enabling daily reports. The project demonstrates end‑to‑end data engineering skills.`,
+          },
+          {
+            id: 10,
+            title: "Flask Blog",
+            category: "Python",
+            tech: ["Flask", "SQLAlchemy", "HTML"],
+            difficulty: "Intermediate",
+            domain: "Frontend",
+            desc: "Blog with authentication.",
+            fullDesc: `A full‑stack blog platform built with Flask, featuring user authentication (registration/login), post creation/editing/deletion, and comments. It uses SQLAlchemy ORM with SQLite. Passwords are hashed with Werkzeug security. The frontend uses Bootstrap for responsive design. The project covers Flask blueprints, error handling, and pagination. Industry relevance: content management systems, personal blogs, small business websites.`,
+            prereqs: ["Python", "Flask", "SQL"],
+            resumeDesc: `Created a Flask blog with user authentication and SQLite database. • Implemented user registration, login (session management), and role‑based access for post creation. • Used SQLAlchemy ORM for database models (User, Post, Comment). • Styled with Bootstrap for responsive UI. • Deployed on PythonAnywhere for public access. The project showcases full‑stack web development skills.`,
+          },
+          {
+            id: 11,
+            title: "Automated File Sorter",
+            category: "Python",
+            tech: ["Python", "OS", "Shutil"],
+            difficulty: "Beginner",
+            domain: "Backend",
+            desc: "Organize downloads folder.",
+            fullDesc: `A Python automation script that organizes a messy downloads folder by sorting files into subfolders (Images, Documents, Archives, etc.) based on file extensions. It uses os and shutil modules to move files, creates folders if missing, and logs all actions. The script can be scheduled to run weekly via cron or Task Scheduler. This solves a common productivity pain point and introduces beginners to file I/O and directory traversal.`,
+            prereqs: ["Python basics"],
+            resumeDesc: `Wrote a Python automation script to organize 10,000+ files, saving hours of manual work. • Categorized files by extension (images, docs, audio, etc.) using os and shutil. • Implemented logging and error handling for edge cases. • Scheduled weekly runs via cron to maintain folder hygiene. The tool is now used by five colleagues, demonstrating practical problem‑solving.`,
+          },
+          {
+            id: 12,
+            title: "Async API with Django",
+            category: "Python",
+            tech: ["Django", "DRF", "Postgres"],
+            difficulty: "Intermediate",
+            domain: "Backend",
+            desc: "E‑commerce backend.",
+            fullDesc: `A scalable e‑commerce backend built with Django and Django REST Framework (DRF). It includes product catalog, shopping cart, order processing, and JWT authentication. The API supports filtering, pagination, and throttling. Database models use PostgreSQL with indexes for performance. The project also includes unit tests and API documentation via drf‑yasg. Industry relevance: powering modern e‑commerce apps.`,
+            prereqs: ["Python", "Django", "REST"],
+            resumeDesc: `Developed a scalable e‑commerce API with Django REST Framework and JWT. • Created models for products, orders, users, and carts, with PostgreSQL backend. • Implemented JWT authentication, permissions, and throttling for security. • Wrote unit tests covering 85% of endpoints. • Deployed on AWS Elastic Beanstalk, handling 100+ concurrent users. The project demonstrates full‑cycle backend development.`,
+          },
+          // Java / Java Backend (6)
+          {
+            id: 13,
+            title: "Spring Boot REST",
+            category: "Java",
+            tech: ["Java", "Spring Boot", "MongoDB"],
+            difficulty: "Intermediate",
+            domain: "Backend",
+            desc: "Library management API.",
+            fullDesc: `A REST API for library management built with Spring Boot and MongoDB. It provides endpoints for managing books (add, update, delete, search by title/author) and patrons. Uses Spring Data MongoDB for repository abstraction. The API includes validation, exception handling, and pagination. It also implements basic security with Spring Security and JWT. This project mirrors real‑world backend systems for libraries or inventory management.`,
+            prereqs: ["Java OOP", "Spring", "MongoDB"],
+            resumeDesc: `Built a Spring Boot REST API for library management, integrated with MongoDB. • Developed CRUD endpoints for books and patrons with pagination and sorting. • Implemented JWT‑based authentication and method‑level security. • Used Spring Data MongoDB and Lombok to reduce boilerplate. • Achieved 80% test coverage with JUnit and Mockito. The project demonstrates Java backend skills applicable to enterprise applications.`,
+          },
+          {
+            id: 14,
+            title: "Java Console Bank",
+            category: "Java",
+            tech: ["Java", "File I/O", "OOP"],
+            difficulty: "Beginner",
+            domain: "Backend",
+            desc: "CLI banking app.",
+            fullDesc: `A console‑based banking application that simulates basic operations: account creation, deposit, withdrawal, balance inquiry, and transaction history. Data is persisted in text files using Java I/O (serialization). The project emphasizes OOP principles (inheritance, polymorphism) and exception handling. It serves as a foundational project for understanding core Java and file handling.`,
+            prereqs: ["Java basics", "OOP"],
+            resumeDesc: `Developed a console‑based banking application using Java OOP and file persistence. • Designed classes for Account, SavingsAccount, and CurrentAccount with inheritance. • Implemented file I/O (serialization) to store account data persistently. • Added transaction logging and custom exceptions for insufficient funds. • The project reinforced core Java skills and design patterns.`,
+          },
+          {
+            id: 15,
+            title: "Multithreaded Downloader",
+            category: "Java",
+            tech: ["Java", "Concurrency", "HTTP"],
+            difficulty: "Advanced",
+            domain: "Backend",
+            desc: "Parallel file downloader.",
+            fullDesc: `A multithreaded file downloader that splits a file into chunks and downloads them concurrently using HTTP Range headers. It uses ExecutorService for thread management and tracks progress of each chunk. Once all chunks are downloaded, they are assembled into the final file. The project demonstrates concurrency, synchronization, and network programming. Useful for download managers and large‑file transfers.`,
+            prereqs: ["Java", "Threads", "Synchronization"],
+            resumeDesc: `Implemented a multithreaded downloader in Java, improving throughput by 60%. • Used HTTP Range requests to download file chunks in parallel via ExecutorService. • Managed thread safety with ConcurrentHashMap and CountDownLatch for coordination. • Added progress tracking and resume capability. The project showcases advanced Java concurrency skills.`,
+          },
+          {
+            id: 16,
+            title: "Spring Cloud Gateway",
+            category: "Java",
+            tech: ["Java", "Spring Cloud", "Docker"],
+            difficulty: "Advanced",
+            domain: "Backend",
+            desc: "API gateway with routing.",
+            fullDesc: `An API gateway built with Spring Cloud Gateway that routes requests to multiple microservices. It includes filters for authentication, logging, and rate limiting. The gateway integrates with a Eureka discovery service. The project is containerized using Docker and can be orchestrated with Kubernetes. It simulates edge services in cloud‑native architectures.`,
+            prereqs: ["Java", "Spring", "Docker"],
+            resumeDesc: `Built an API gateway using Spring Cloud Gateway with dynamic routing. • Configured routes to downstream services (product, order, user) with load balancing via Eureka. • Implemented global filters for JWT validation, request logging, and rate limiting (Redis). • Containerized the gateway with Docker and deployed on Kubernetes. The project demonstrates microservices design patterns.`,
+          },
+          {
+            id: 17,
+            title: "JavaFX Media Player",
+            category: "Java",
+            tech: ["Java", "JavaFX"],
+            difficulty: "Intermediate",
+            domain: "Frontend",
+            desc: "Desktop media player.",
+            fullDesc: `A cross‑platform desktop media player built with JavaFX. It supports playing local audio/video files, with controls for play/pause, volume, seek, and playlist management. The UI is designed with FXML and CSS. It uses JavaFX Media API. The project explores event handling, concurrency (for smooth playback), and custom UI components.`,
+            prereqs: ["Java", "JavaFX"],
+            resumeDesc: `Created a cross‑platform media player using JavaFX with custom controls. • Designed UI with FXML and CSS, supporting playlists and media metadata display. • Implemented background threads for smooth playback and progress updates. • Added keyboard shortcuts and volume slider. The project highlights desktop application development with JavaFX.`,
+          },
+          {
+            id: 18,
+            title: "Servlet JSP Blog",
+            category: "Java",
+            tech: ["Java", "Servlets", "JSP", "MySQL"],
+            difficulty: "Intermediate",
+            domain: "Backend",
+            desc: "Classic blog platform.",
+            fullDesc: `A classic blog platform built with Java Servlets, JSP, and MySQL. It follows the MVC pattern: Servlets as controllers, JSP for views, and JDBC for models. Features include user registration, login, create/edit/delete posts, and comments. Sessions manage authentication. This project mimics legacy enterprise web applications and teaches fundamentals of Java web development.`,
+            prereqs: ["Java", "Servlets", "SQL"],
+            resumeDesc: `Developed a blog using Servlets, JSP, and MySQL following MVC pattern. • Implemented user authentication (sessions, filters) and CRUD for blog posts. • Used JDBC for database connectivity and connection pooling. • Designed JSP pages with JSTL and Bootstrap. The project demonstrates core Java web technologies.`,
+          },
+          // Web Development (6)
+          {
+            id: 19,
+            title: "Portfolio with GSAP",
+            category: "Web",
+            tech: ["HTML", "CSS", "JS", "GSAP"],
+            difficulty: "Beginner",
+            domain: "Frontend",
+            desc: "Animated portfolio.",
+            fullDesc: `A personal portfolio website with smooth scroll‑triggered animations using GSAP. Sections include hero, about, projects, and contact. The design is fully responsive with a mobile menu. GSAP animations (fade, stagger, parallax) enhance user experience. This project showcases frontend creativity and modern animation libraries.`,
+            prereqs: ["HTML", "CSS", "JS"],
+            resumeDesc: `Designed an interactive portfolio website with GSAP animations. • Created responsive layout with flexbox/grid and mobile navigation. • Used GSAP ScrollTrigger to animate elements on scroll (fade‑in, parallax). • Achieved 95+ Lighthouse score for performance. The site serves as a digital resume for freelance work.`,
+          },
+          {
+            id: 20,
+            title: "React Dashboard",
+            category: "Web",
+            tech: ["React", "Chart.js", "API"],
+            difficulty: "Intermediate",
+            domain: "Frontend",
+            desc: "Analytics dashboard.",
+            fullDesc: `An analytics dashboard built with React that visualizes data from a public API (e.g., COVID‑19 stats). It uses Chart.js for interactive charts (line, bar, pie). The app manages state with React hooks (useState, useEffect) and includes filters for date ranges. Responsive design works on tablets. Industry relevance: admin panels, data monitoring tools.`,
+            prereqs: ["React", "JS", "REST"],
+            resumeDesc: `Built a React dashboard with live charts and API integration. • Fetched data from public API and displayed with Chart.js (line/bar charts). • Managed component state and side effects using hooks. • Implemented filter controls (date picker, dropdowns) for dynamic updates. • Styled with CSS modules for maintainability. The project demonstrates React and data visualization skills.`,
+          },
+          {
+            id: 21,
+            title: "Vue E‑commerce",
+            category: "Web",
+            tech: ["Vue", "Vuex", "Tailwind"],
+            difficulty: "Intermediate",
+            domain: "Frontend",
+            desc: "Shopping cart app.",
+            fullDesc: `A single‑page e‑commerce application built with Vue.js, Vuex for state management, and Tailwind CSS for styling. Features include product listing, category filter, cart (add/remove), and checkout form. The app uses a mock API (json‑server) to simulate backend. This project covers Vue components, reactivity, Vuex actions/mutations, and routing (vue‑router).`,
+            prereqs: ["Vue", "JS"],
+            resumeDesc: `Developed a Vue.js e‑commerce SPA with state management (Vuex). • Built product catalog with filters, shopping cart, and mock checkout. • Used Vuex for centralized state (cart items, user data) and persisted state to localStorage. • Styled with Tailwind CSS for rapid UI development. • Integrated with json‑server for mock API. The project showcases Vue ecosystem proficiency.`,
+          },
+          {
+            id: 22,
+            title: "Svelte Weather App",
+            category: "Web",
+            tech: ["Svelte", "Vite", "API"],
+            difficulty: "Beginner",
+            domain: "Frontend",
+            desc: "Real‑time weather.",
+            fullDesc: `A progressive web app (PWA) built with Svelte and Vite that shows current weather and 5‑day forecast using OpenWeatherMap API. Users can search by city. The app handles loading/error states and caches data for offline use (service worker). Svelte’s reactivity makes the code concise. This project introduces modern frontend tooling and PWA concepts.`,
+            prereqs: ["JS", "Svelte"],
+            resumeDesc: `Created a fast weather PWA using Svelte and OpenWeather API. • Built search functionality and dynamic weather icons. • Implemented service worker for offline caching (Workbox). • Achieved perfect Lighthouse PWA score. • Deployed on Vercel. The project demonstrates Svelte and modern web capabilities.`,
+          },
+          {
+            id: 23,
+            title: "Next.js Blog",
+            category: "Web",
+            tech: ["Next.js", "MDX", "Tailwind"],
+            difficulty: "Intermediate",
+            domain: "Frontend",
+            desc: "Markdown blog.",
+            fullDesc: `A static blog built with Next.js and MDX, allowing posts to be written in Markdown with embedded React components. The site uses next‑mdx‑remote and includes features like syntax highlighting, SEO optimization (next/head), and dynamic routing. Tailwind CSS provides styling. This is a modern approach to content‑driven websites, popular in developer portfolios and company blogs.`,
+            prereqs: ["React", "Next"],
+            resumeDesc: `Built a blog with Next.js and MDX, focusing on performance and SEO. • Generated static pages from Markdown files with gray‑matter and next‑mdx‑remote. • Implemented syntax highlighting (rehype‑highlight) and table of contents. • Optimized images with next/image and added meta tags for social sharing. • Achieved 100 Lighthouse score. The project showcases modern JAMstack development.`,
+          },
+          {
+            id: 24,
+            title: "TypeScript Todo",
+            category: "Web",
+            tech: ["TypeScript", "React", "Redux"],
+            difficulty: "Advanced",
+            domain: "Frontend",
+            desc: "Full‑stack todo with TS.",
+            fullDesc: `A full‑stack todo application with React frontend (TypeScript), Redux Toolkit for state, and a Node.js/Express backend (also TypeScript). The frontend uses RTK Query for data fetching. The backend uses Prisma ORM with SQLite. The entire project is typed end‑to‑end, demonstrating advanced TypeScript patterns (generics, utility types). Industry relevance: type safety in large codebases.`,
+            prereqs: ["TS", "React"],
+            resumeDesc: `Implemented a React/Redux todo app with full TypeScript coverage. • Used Redux Toolkit and RTK Query for state and API calls to an Express backend. • Defined shared types for frontend/backend, ensuring type safety. • Built backend with Node.js, Express, and Prisma (SQLite). • Wrote unit tests for Redux slices. The project demonstrates advanced TypeScript and full‑stack integration.`,
+          },
+          // Deep Learning (6)
+          {
+            id: 25,
+            title: "CNN Image Classifier",
+            category: "Deep Learning",
+            tech: ["Python", "TensorFlow", "Keras"],
+            difficulty: "Intermediate",
+            domain: "AI",
+            desc: "CIFAR‑10 classification.",
+            fullDesc: `A convolutional neural network (CNN) trained on the CIFAR‑10 dataset (60,000 32x32 images, 10 classes). The model architecture includes convolutional layers, max pooling, batch normalization, dropout, and dense layers. Data augmentation (rotation, flip) improves generalization. The model achieves 88% test accuracy. Training is visualized with TensorBoard. This project is a classic introduction to computer vision with deep learning.`,
+            prereqs: ["Python", "DL basics"],
+            resumeDesc: `Built a CNN with TensorFlow to classify CIFAR‑10 images, achieving 88% accuracy. • Designed architecture with Conv2D, BatchNorm, Dropout, and Dense layers. • Applied data augmentation (rotation, horizontal flip) to reduce overfitting. • Used TensorBoard for monitoring training and hyperparameter tuning. • The project demonstrates core deep learning skills for image classification.`,
+          },
+          {
+            id: 26,
+            title: "GAN for Faces",
+            category: "Deep Learning",
+            tech: ["Python", "PyTorch", "GAN"],
+            difficulty: "Advanced",
+            domain: "AI",
+            desc: "Generate fake faces.",
+            fullDesc: `A Deep Convolutional GAN (DCGAN) implemented in PyTorch to generate realistic face images using the CelebA dataset. The generator and discriminator are trained adversarially. The project covers techniques to stabilize GAN training: batch normalization, LeakyReLU, learning rate scheduling. Generated samples are saved during training to show progress. This project explores generative models and their applications in synthetic data creation.`,
+            prereqs: ["Python", "GANs"],
+            resumeDesc: `Implemented a DCGAN in PyTorch to generate realistic face images from CelebA dataset. • Built generator and discriminator with convolutional layers, batch norm, and LeakyReLU. • Applied training techniques (label smoothing, learning rate scheduling) to stabilize GAN training. • Generated high‑quality samples after 50 epochs. The project demonstrates expertise in generative deep learning.`,
+          },
+          {
+            id: 27,
+            title: "LSTM Text Generator",
+            category: "Deep Learning",
+            tech: ["Python", "Keras", "LSTM"],
+            difficulty: "Advanced",
+            domain: "AI",
+            desc: "Shakespeare-like text.",
+            fullDesc: `A character‑level LSTM model trained on Shakespeare's works to generate novel text. The input is sequences of characters, one‑hot encoded. The LSTM with dropout learns the stylistic patterns. After training, the model can generate new text character‑by‑character given a seed phrase. Temperature sampling controls creativity. This project illustrates recurrent networks and sequence generation, applicable to chatbots and creative writing tools.`,
+            prereqs: ["Python", "RNN", "LSTM"],
+            resumeDesc: `Trained an LSTM model for text generation, producing coherent Shakespeare‑like passages. • Preprocessed text as character‑level sequences and built an LSTM with Keras. • Implemented temperature‑based sampling to control output creativity. • Achieved low perplexity and generated readable paragraphs. The project showcases recurrent neural networks and sequence modeling.`,
+          },
+          {
+            id: 28,
+            title: "Neural Style Transfer",
+            category: "Deep Learning",
+            tech: ["Python", "TensorFlow", "VGG19"],
+            difficulty: "Intermediate",
+            domain: "AI",
+            desc: "Artistic style transfer.",
+            fullDesc: `Neural style transfer using a pre‑trained VGG19 network to combine the content of one image with the style of another (e.g., a photo and a painting). The project optimizes a generated image to match content features from one layer and style features (Gram matrices) from multiple layers. It produces artistic images. This project demonstrates understanding of feature visualization and optimization in deep learning.`,
+            prereqs: ["Python", "CNNs"],
+            resumeDesc: `Implemented neural style transfer using VGG‑19 and TensorFlow. • Extracted content and style features from intermediate layers. • Minimized content and style loss via gradient descent on the generated image. • Produced high‑quality stylized images combining photograph content with artistic style. The project highlights creative applications of CNNs.`,
+          },
+          {
+            id: 29,
+            title: "Object Detection YOLO",
+            category: "Deep Learning",
+            tech: ["Python", "YOLO", "OpenCV"],
+            difficulty: "Advanced",
+            domain: "AI",
+            desc: "Real‑time object detection.",
+            fullDesc: `Real‑time object detection using YOLOv5 (You Only Look Once) and OpenCV. The project loads a pre‑trained YOLOv5 model and runs inference on video streams or webcam. Detected objects are highlighted with bounding boxes and labels. It also includes code to train on a custom dataset (roboflow). This technology is used in autonomous vehicles, surveillance, and retail analytics.`,
+            prereqs: ["Python", "DL"],
+            resumeDesc: `Deployed YOLOv5 for real‑time object detection in video streams. • Used OpenCV to capture frames and run inference with a pre‑trained YOLOv5 model. • Drew bounding boxes and class labels on detected objects (people, cars, etc.). • Fine‑tuned the model on a custom dataset for specific object classes. The project demonstrates practical computer vision and deployment skills.`,
+          },
+          {
+            id: 30,
+            title: "Autoencoder Anomaly",
+            category: "Deep Learning",
+            tech: ["Python", "Keras", "Anomaly"],
+            difficulty: "Advanced",
+            domain: "Data",
+            desc: "Anomaly detection on MNIST.",
+            fullDesc: `An autoencoder for anomaly detection trained on MNIST digits. The autoencoder learns to reconstruct normal digits (e.g., '0'‑'9'). Anomalies (e.g., fashion items from Fashion‑MNIST) yield high reconstruction error, used as anomaly score. The project includes threshold tuning and evaluation on ROC AUC. Autoencoders are widely used in fraud detection, industrial monitoring, and medical imaging.`,
+            prereqs: ["Python", "Autoencoders"],
+            resumeDesc: `Built an autoencoder for anomaly detection, achieving 95% recall on MNIST outliers. • Trained a convolutional autoencoder to reconstruct normal digit images. • Used reconstruction error as anomaly score; tuned threshold via validation. • Evaluated with ROC AUC and precision‑recall curves. The project illustrates unsupervised learning for anomaly detection, applicable to security and quality control.`,
+          },
+        ];
+
+        const grid = document.getElementById("projectGrid");
+        const detailDiv = document.getElementById("detailContainer");
+
+        // Render projects immediately
+        function renderProjects(projArray) {
+          let html = "";
+          projArray.forEach((p) => {
+            let diffClass = p.difficulty.toLowerCase();
+            html += `<div class="project-card glass-card" data-id="${p.id}">
+            <h3>${p.title}</h3>
+            <span class="difficulty-chip ${diffClass}">${p.difficulty}</span>
+            <div style="margin:0.8rem 0;">${p.tech.map((t) => `<span class="tech-badge">${t}</span>`).join(" ")}</div>
+            <p style="color:#cddcff;">${p.desc}</p>
+            <button class="view-detail-btn" data-id="${p.id}">View Project</button>
+          </div>`;
+          });
+          grid.innerHTML = html;
+        }
+
+        // Filtering
+        const techF = document.getElementById("techFilter");
+        const diffF = document.getElementById("diffFilter");
+        const domainF = document.getElementById("domainFilter");
+
+        function filterUpdate() {
+          const tech = techF.value;
+          const diff = diffF.value;
+          const dom = domainF.value;
+          const filtered = projects.filter(
+            (p) =>
+              (tech === "all" || p.category === tech) &&
+              (diff === "all" || p.difficulty === diff) &&
+              (dom === "all" || p.domain === dom),
+          );
+          renderProjects(filtered);
+        }
+
+        techF.addEventListener("change", filterUpdate);
+        diffF.addEventListener("change", filterUpdate);
+        domainF.addEventListener("change", filterUpdate);
+
+        // Detail view
+        grid.addEventListener("click", (e) => {
+          const btn = e.target.closest(".view-detail-btn");
+          if (!btn) return;
+          const id = btn.getAttribute("data-id");
+          const proj = projects.find((p) => p.id == id);
+          if (!proj) return;
+
+          // Prerequisites with resource links
+          let prereqHTML = "";
+          proj.prereqs.forEach((pr) => {
+            let link = "";
+            if (pr.toLowerCase().includes("pandas"))
+              link = "https://youtu.be/ZyhVh-qRZPA?si=kHY1ibc6ANr4MWqM";
+            else if (pr.toLowerCase().includes("numpy"))
+              link = "https://youtu.be/VXU4LSAQDSc?si=AYbGW9ggyCX-EAug";
+            else if (pr.toLowerCase().includes("matplotlib"))
+              link = "https://youtu.be/nKxLfUrkLE8?si=ZW6-oUkkjOsqscCp";
+            else if (pr.toLowerCase().includes("seaborn"))
+              link = "https://youtu.be/BD8c_mZiYYI?si=kc1fjVd28mdNg4c";
+            else if (
+              pr.toLowerCase().includes("eda") ||
+              pr.toLowerCase().includes("feature engineering")
+            )
+              link = "https://youtu.be/fHFOANOHwh8?si=_HwjojSPztylDcPU";
+            else if (
+              pr.toLowerCase().includes("ml") ||
+              pr.toLowerCase().includes("machine learning")
+            )
+              link = "https://youtu.be/JxgmHe2NyeY?si=WnkdPicrRYz-9v2q";
+            else if (
+              pr.toLowerCase().includes("deep learning") ||
+              pr.toLowerCase().includes("cnn") ||
+              pr.toLowerCase().includes("rnn") ||
+              pr.toLowerCase().includes("lstm")
+            )
+              link = "https://youtu.be/d2kxUVwWWwU?si=z2D91VDfC9Ellhax";
+            else if (
+              pr.toLowerCase().includes("web") ||
+              pr.toLowerCase().includes("html") ||
+              pr.toLowerCase().includes("css") ||
+              pr.toLowerCase().includes("js")
+            )
+              link = "https://youtu.be/LzMnsfqjzkA?si=-4tItlhgujvElkrZ";
+            else if (
+              pr.toLowerCase().includes("java") ||
+              pr.toLowerCase().includes("spring")
+            )
+              link = "https://youtu.be/4XTsAAHW_Tc?si=oQ01A7b_bnwxIAYw";
+            else if (pr.toLowerCase().includes("python"))
+              link = "https://youtu.be/j_JuhAWlEaI?si=UluNUwMliioSxD2i";
+            else link = "#";
+            prereqHTML += `<li><i class="fas fa-check-circle"></i> ${pr} ${link !== "#" ? `<a class="resource-link" href="${link}" target="_blank">📘 resource</a>` : ""}</li>`;
+          });
+
+          detailDiv.innerHTML = `
+          <h2 style="color:cyan;">${proj.title} <span style="font-size:1.2rem; background: #1e2a3a; padding:0.3rem 1rem; border-radius:40px;">${proj.category}</span></h2>
+          <div class="detail-grid">
+            <div class="detail-card"><h3>📋 Project Description</h3><p style="margin-top:1rem; white-space: pre-line; line-height:1.7;">${proj.fullDesc}</p></div>
+            <div class="detail-card"><h3>📚 Topics to Learn</h3><ul class="prereq-list">${prereqHTML}</ul></div>
+            <div class="detail-card"><h3>📄 ATS Resume Description</h3><div class="resume-copy-card"><div class="resume-text" id="resumeClip">${proj.resumeDesc}</div><button class="copy-btn" id="copyResumeBtn"><i class="far fa-copy"></i> Copy</button></div></div>
+          </div>
+          <p style="text-align:right;"><button class="glow-btn" id="closeDetail">Close</button></p>
+        `;
+          detailDiv.style.display = "block";
+          detailDiv.scrollIntoView({ behavior: "smooth" });
+
+          document
+            .getElementById("copyResumeBtn")
+            ?.addEventListener("click", () => {
+              navigator.clipboard.writeText(
+                document.getElementById("resumeClip").innerText,
+              );
+              alert("Resume description copied!");
+            });
+          document
+            .getElementById("closeDetail")
+            ?.addEventListener("click", () => {
+              detailDiv.style.display = "none";
+            });
+        });
+
+        // Initial render
+        renderProjects(projects);
+
+        // Explore button scroll
+        document.getElementById("exploreBtn").addEventListener("click", () => {
+          document
+            .getElementById("projectsSection")
+            .scrollIntoView({ behavior: "smooth" });
+        });
+
+        // Feedback mock
+        document
+          .getElementById("flagBtn")
+          .addEventListener("click", () =>
+            alert("Flag recorded (demo). Our team will review."),
+          );
+        document
+          .getElementById("submitSuggest")
+          .addEventListener("click", () => {
+            let val = document.getElementById("suggestInput").value;
+            if (val) alert(`Suggestion submitted: ${val} (demo). Thank you!`);
+            else alert("Please enter a link.");
+          });
+
+        // Particle canvas
+        const canvas = document.getElementById("particleCanvas");
+        const ctx = canvas.getContext("2d");
+        let w = (canvas.width = window.innerWidth);
+        let h = (canvas.height = window.innerHeight);
+        let parts = [];
+        for (let i = 0; i < 60; i++)
+          parts.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: Math.random() * 2.5,
+            dx: (Math.random() - 0.5) * 0.2,
+            dy: (Math.random() - 0.5) * 0.2,
+          });
+        function draw() {
+          ctx.clearRect(0, 0, w, h);
+          ctx.fillStyle = "#00ffff";
+          parts.forEach((p) => {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, 2 * Math.PI);
+            ctx.fillStyle = "rgba(0,255,255,0.3)";
+            ctx.fill();
+            p.x += p.dx;
+            p.y += p.dy;
+            if (p.x < 0 || p.x > w) p.dx *= -1;
+            if (p.y < 0 || p.y > h) p.dy *= -1;
+          });
+          requestAnimationFrame(draw);
+        }
+        draw();
+        window.addEventListener("resize", () => {
+          w = canvas.width = window.innerWidth;
+          h = canvas.height = window.innerHeight;
+        });
+      })();
+    </script>
+    <script>
+      gsap.registerPlugin(ScrollTrigger);
+    </script>
+  </body>
+</html>
